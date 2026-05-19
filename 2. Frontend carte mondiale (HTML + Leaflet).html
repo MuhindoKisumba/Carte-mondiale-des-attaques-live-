@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SOC Attack Map</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+
+    <style>
+        #map {
+            height: 100vh;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+<div id="map"></div>
+
+<script>
+const map = L.map('map').setView([20,0], 2);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+    maxZoom: 18
+}).addTo(map);
+
+const socket = io("http://localhost:5000");
+
+socket.on("attack_event", function(data){
+
+    const marker = L.circleMarker([data.lat, data.lon], {
+        radius: 12
+    }).addTo(map);
+
+    marker.bindPopup(
+        "<b>Country:</b> " + data.country +
+        "<br><b>Attack:</b> " + data.type +
+        "<br><b>Risk:</b> " + data.risk
+    );
+
+    setTimeout(() => {
+        map.removeLayer(marker);
+    }, 6000);
+});
+</script>
+
+</body>
+</html>
